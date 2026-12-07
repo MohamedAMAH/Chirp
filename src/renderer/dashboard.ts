@@ -441,16 +441,25 @@
       list.hidden = true;
       button.setAttribute("aria-expanded", "false");
     };
+    const positionList = () => {
+      const { top, right, bottom } = button.getBoundingClientRect();
+      const below = window.innerHeight - bottom;
+      list.style.maxWidth = `${right - 16}px`;
+      const opensUp = below < list.scrollHeight + 18 && top > below;
+      dropdown.classList.toggle("up", opensUp);
+      list.style.maxHeight = `${Math.max(0, (opensUp ? top : below) - 16)}px`;
+    };
     const open = () => {
-      dropdown.classList.remove("up");
       list.hidden = false;
-      const room = window.innerHeight - button.getBoundingClientRect().bottom;
-      dropdown.classList.toggle("up", room < list.offsetHeight + 16);
+      positionList();
       button.setAttribute("aria-expanded", "true");
       setActive(
         options.findIndex((o) => o.getAttribute("aria-selected") === "true"),
       );
     };
+    window.addEventListener("resize", () => {
+      if (!list.hidden) positionList();
+    });
     const choose = (index: number) => {
       if (options[index])
         void save("microphone", options[index].dataset.device);

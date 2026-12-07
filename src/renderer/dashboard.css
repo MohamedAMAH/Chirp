@@ -434,7 +434,7 @@ input[role="switch"]:disabled::after {
   z-index: 5;
   min-width: 100%;
   width: max-content;
-  max-width: 340px;
+  overflow-y: auto;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -465,7 +465,7 @@ input[role="switch"]:disabled::after {
   gap: 18px;
   padding: 8px 10px;
   border-radius: 8px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 .dd-list [role="option"].active {
