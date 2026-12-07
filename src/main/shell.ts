@@ -143,7 +143,10 @@ export class Shell {
       minHeight,
       center: true,
       title: "Chirp",
-      icon: icon("icon.png"),
+      icon:
+        process.platform === "win32" && app.isPackaged
+          ? undefined
+          : icon("icon.png"),
       show: false,
       frame: false,
       autoHideMenuBar: true,
