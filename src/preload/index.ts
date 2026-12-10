@@ -1,4 +1,7 @@
 import { ipcRenderer } from "electron";
+
+const captureFlushTimeoutMs = 100;
+
 interface Recording {
   id: number;
   chunks: Float32Array[];
@@ -205,13 +208,14 @@ function close(r: Recording) {
 }
 function finish(r: Recording) {
   if (recording !== r) return;
+  close(r);
+  if (r.closing !== undefined && r.sounds) void playCue(480);
   const audio = new Float32Array(r.chunks.reduce((n, c) => n + c.length, 0));
   let offset = 0;
   for (const chunk of r.chunks) {
     audio.set(chunk, offset);
     offset += chunk.length;
   }
-  close(r);
   ipcRenderer.send("audio", r.id, audio);
 }
 ipcRenderer.on(
@@ -281,15 +285,15 @@ ipcRenderer.on(
 );
 ipcRenderer.on("capture-stop", (_event, id: number) => {
   const r = recording;
-  if (!r || r.id !== id) return;
+  if (!r || r.id !== id || r.closing !== undefined) return;
   if (!r.source || !r.input) {
     finish(r);
     return;
   }
+  // Keep the source connected through the worklet's final render frame.
+  // If the audio graph stalls, close the microphone with the samples in hand.
+  r.closing = setTimeout(() => finish(r), captureFlushTimeoutMs);
   r.input.port.postMessage("end");
-  r.stream?.getTracks().forEach((track) => track.stop());
-  if (r.sounds) void playCue(480);
-  r.closing = setTimeout(() => finish(r), 300);
 });
 ipcRenderer.on("capture-cancel", () => {
   if (recording) close(recording);

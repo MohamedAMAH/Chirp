@@ -8,19 +8,18 @@ declare function registerProcessor(
 class CaptureProcessor extends AudioWorkletProcessor {
   private block = new Float32Array(2048);
   private count = 0;
-  private stopped = false;
+  private state: "recording" | "ending" | "stopped" = "recording";
   private started = false;
   constructor() {
     super();
     this.port.onmessage = ({ data }) => {
-      this.stopped = true;
-      if (data !== "end") return;
-      if (this.count) this.port.postMessage(this.block.slice(0, this.count));
-      this.port.postMessage("end");
+      if (data === "cancel") this.state = "stopped";
+      else if (data === "end" && this.state === "recording")
+        this.state = "ending";
     };
   }
   process(inputs: Float32Array[][]) {
-    if (this.stopped) return false;
+    if (this.state === "stopped") return false;
     const audio = inputs[0]?.[0];
     if (audio?.length) {
       if (!this.started) {
@@ -36,7 +35,11 @@ class CaptureProcessor extends AudioWorkletProcessor {
         }
       }
     }
-    return true;
+    if (this.state === "recording") return true;
+    if (this.count) this.port.postMessage(this.block.slice(0, this.count));
+    this.port.postMessage("end");
+    this.state = "stopped";
+    return false;
   }
 }
 registerProcessor("chirp-capture", CaptureProcessor);
