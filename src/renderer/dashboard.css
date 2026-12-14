@@ -202,7 +202,7 @@ svg {
 main {
   min-height: 0;
   /* The page title lines up with the first tab in the sidebar. */
-  padding: calc(var(--top) + 2px) 40px 24px;
+  padding: var(--top) 40px 24px;
   background: var(--paper);
   border-left: 1px solid var(--line);
 }
@@ -220,7 +220,10 @@ main {
   }
 }
 h1 {
-  margin-bottom: 22px;
+  /* Trim the box to the capital letters, so the title's top edge sits exactly
+     on --top, level with the first sidebar tab, at any font size. */
+  text-box: trim-both cap alphabetic;
+  margin-bottom: 28px;
   font:
     500 30px/1.15 "Iowan Old Style",
     "Palatino Linotype",
